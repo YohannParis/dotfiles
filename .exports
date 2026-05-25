@@ -1,17 +1,43 @@
-# Make vim the default editor
+#!/bin/bash
+
+# file is shared between bash and fish
+# todo: place these near the thematically related stuff. grouping as .exports is dumb.
+
+# vim as default
 export EDITOR="vim"
+
 # Don’t clear the screen after quitting a manual page
 export MANPAGER="less -X"
 
-# Larger bash history (allow 32³ entries; default is 500)
-export HISTSIZE=32768
-export HISTFILESIZE=$HISTSIZE
-export HISTCONTROL=ignoredups
+# Prefer US English and use UTF-8
+export LC_ALL="en_US.UTF-8"
+export LANG="en_US"
 
-# timestamps for bash history. www.debian-administration.org/users/rossen/weblog/1
-# saved for later analysis
-HISTTIMEFORMAT='%F %T '
-export HISTTIMEFORMAT
+export HOMEBREW_CASK_OPTS="--appdir=/Applications"
 
-# Make some commands not show up in history
-export HISTIGNORE="ls:ls *:cd:cd -:pwd;exit:date:* --help"
+# highlighting inside manpages and elsewhere
+export LESS_TERMCAP_mb=$(printf '\e[01;31m')													# enter blinking mode – red
+export LESS_TERMCAP_md=$(printf '\e[01;35m')													# enter double-bright mode – bold, magenta
+export LESS_TERMCAP_me=$(printf '\e[0m')															# turn off all appearance modes (mb, md, so, us)
+export LESS_TERMCAP_se=$(printf '\e[0m')															# leave standout mode
+export LESS_TERMCAP_so=$(printf '\e[01;33m')													# enter standout mode – yellow
+export LESS_TERMCAP_ue=$(printf '\e[0m')															# leave underline mode
+export LESS_TERMCAP_us=$(printf '\e[04;36m')													# enter underline mode – cyan
+
+# Don't need my pager being a GTFOBin
+export LESSSECURE=1
+
+# fzf should be populated via `fd` which is the fastest file/dir finder. (respects gitignore, etc)
+# note.. `fd` seems faster than `ag`.. but if i wanted to use `ag` this is good: command ag --files-with-matches --filename-pattern ""
+# fd > 8.1 got slower. https://github.com/sharkdp/fd/issues/1131
+#    so.. here's the install for the last fast one: CARGO_NET_GIT_FETCH_WITH_CLI=true cargo install --vers 8.1.1 fd-find
+# To do a fzf including hidden/ignord files.. 'fd --unrestricted' or shorter: 'fd -u'
+export FZF_DEFAULT_COMMAND='fd'
+export FZF_CTRL_T_COMMAND='fd'
+export FZF_CTRL_T_OPTS="--preview 'bat -n --color=always {} 2>/dev/null || tree -C {}'"
+
+
+# FYI /usr/bin/python3 and the xcode python3 (also listed in `which -a python3` are py3.9. we want py3.10+)
+export CLOUDSDK_PYTHON=/Library/GoogleCorpSupport/bin/python3
+
+export GOPATH=$HOME/.go/

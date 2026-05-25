@@ -1,28 +1,47 @@
-# Load ~/.extra, ~/.bash_prompt, ~/.exports, ~/.aliases and ~/.functions
-# ~/.extra can be used for settings you don’t want to commit
-#for file in ~/.{extra,bash_prompt,exports,aliases,functions}; do
-#	[ -r "$file" ] && source "$file"
-#done
-#unset file
+# shellcheck shell=bash
 
-source ~/.bash_prompt
+# ------------------------------------------------------------------------------
+# HOW IT WORKS:
+#
+#                                         START SHELL
+#                                              |
+#                    +-------------------------+-------------------------+
+#                    |                         |                         |
+#             [ LOGIN SHELL ]         [ INTERACTIVE SHELL ]     [ NON-INTERACTIVE SHELL ]
+#          (e.g. SSH, Terminal          (e.g. Opening a new       (e.g. scp, rsync, cron,
+#           Startup/Login)                 Terminal tab)             automated scripts)
+#                    |                         |                         |
+#                    v                         v                         v
+#             Reads: .bash_profile      Reads: .bashrc            Reads: (Nothing, usually)
+#                    |                         |                         |
+#                    +------------+------------+                         |
+#                                 |                                      |
+#                                 v                                      v
+#                           [ EXIT SHELL ] <-----------------------------+
+#
+#
+# WHY WE DO IT LIKE THIS:
+#
+#         .bash_profile                                .bashrc
+#         (The Entry Point)                          (The Engine Room)
+#     +-----------------------+              +---------------------------------------+
+#     |                       |              |  1. INTERACTIVE GUARD                 |
+#     |  1. Minimal logic     |              |     (Exit early if not interactive)   |
+#     |                       |              |     [[ $- != *i* ]] && return         |
+#     |  2. Source .bashrc    |----------->  |                                       |
+#     |     if it exists      |              |  2. SET PATH & ENVIRONMENT            |
+#     |                       |              |                                       |
+#     +-----------------------+              |  3. SOURCE COMPONENTS                 |
+#                                            |     - .aliases, .functions, etc.      |
+#                                            |                                       |
+#                                            |  4. SHELL INTEGRATIONS                |
+#                                            |     - prompt, fzf, etc.               |
+#                                            +---------------------------------------+
+# ------------------------------------------------------------------------------
 
-# init z   https://github.com/rupa/z
-#. ~/code/z/z.sh
+# .bash_profile is executed for LOGIN shells.
+# We keep it minimal and just source .bashrc where all the configuration lives.
 
-# init rvm
-# source ~/.rvm/scripts/rvm
-
-# Case-insensitive globbing (used in pathname expansion)
-shopt -s nocaseglob
-
-# Prefer GB English and use UTF-8
-export LC_ALL="en_GB.UTF-8"
-export LANG="en_GB"
-
-# Add tab completion for SSH hostnames based on ~/.ssh/config, ignoring wildcards
-[ -e "$HOME/.ssh/config" ] && complete -o "default" -o "nospace" -W "$(grep "^Host" ~/.ssh/config | grep -v "[?*]" | cut -d " " -f2)" scp sftp ssh
-
-# Add tab completion for `defaults read|write NSGlobalDomain`
-# You could just use `-g` instead, but I like being explicit
-complete -W "NSGlobalDomain" defaults
+if [ -f ~/.bashrc ]; then
+   . ~/.bashrc
+fi
